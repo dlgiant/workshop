@@ -1,0 +1,443 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg: #f4f1ea;
+    --bg-alt: #ece7dc;
+    --ink: #1a1a1a;
+    --ink-deep: #0a0a0a;
+    --ink-soft: #4a4a4a;
+    --accent: #e07856;
+    --line: #d8d2c4;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+@layer components {
+  .serif {
+    font-family: var(--font-serif), Georgia, serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  .container-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .eyebrow::before {
+    content: '';
+    width: 18px;
+    height: 10px;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--ink-deep) 0 3px,
+      var(--bg) 3px 6px
+    );
+    border: 1px solid var(--ink-deep);
+  }
+
+  .slate-stripes {
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--ink-deep) 0 10px,
+      var(--bg) 10px 20px
+    );
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 28px;
+    border-radius: 100px;
+    font-weight: 500;
+    font-size: 15px;
+    text-decoration: none;
+    transition:
+      transform 0.2s,
+      background 0.2s,
+      color 0.2s;
+    border: 1px solid var(--ink);
+  }
+
+  .btn-primary {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .btn-primary:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  .btn-ghost:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .btn .arrow {
+    transition: transform 0.2s;
+  }
+
+  .btn:hover .arrow {
+    transform: translate(2px, -2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animation-paused,
+  [data-animated] * {
+    animation-play-state: paused !important;
+  }
+}
+
+[data-paused='true'] svg * {
+  animation-play-state: paused !important;
+}
+
+/* Tag-driven filter: hide elements whose data-tag doesn't include the active filter.
+   data-tag holds whitespace-separated tag tokens (e.g. "geral estetico"); the ~=
+   selector matches any element that contains the active tag as a token, so
+   multi-tag elements remain visible under any of their tags. */
+[data-filter='geral'] [data-tag]:not([data-tag~='geral']) {
+  display: none !important;
+}
+[data-filter='estetico'] [data-tag]:not([data-tag~='estetico']) {
+  display: none !important;
+}
+[data-filter='edição'] [data-tag]:not([data-tag~='edição']) {
+  display: none !important;
+}
+[data-filter='arte'] [data-tag]:not([data-tag~='arte']) {
+  display: none !important;
+}
+
+/* Disclosure widget — used by the case-study expandable */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details > summary .disclosure-icon {
+  transition: transform 0.2s ease;
+}
+details[open] > summary .disclosure-icon {
+  transform: rotate(45deg);
+}
+
+/* SVG animations — keyframes scoped per-animation.
+   Final keyframe = most informative frame, so prefers-reduced-motion freezes there. */
+
+/* 1. Imagem estável — camera wobbles, then bracing dots fade in and steady it */
+@keyframes anim-stable-wobble {
+  0%, 35% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  10% {
+    transform: translate(-1.5px, 0.5px) rotate(-1.2deg);
+  }
+  20% {
+    transform: translate(1px, -0.8px) rotate(1deg);
+  }
+  30% {
+    transform: translate(-0.6px, 0.4px) rotate(-0.5deg);
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+}
+@keyframes anim-stable-dots {
+  0%, 45% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  60%, 100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.anim-stable .stable-camera {
+  transform-origin: 160px 87px;
+  transform-box: fill-box;
+  animation: anim-stable-wobble 4s ease-in-out infinite;
+}
+.anim-stable .stable-dot {
+  animation: anim-stable-dots 4s ease-out infinite;
+}
+.anim-stable .stable-dot--1 { animation-delay: 0s; }
+.anim-stable .stable-dot--2 { animation-delay: 0.1s; }
+.anim-stable .stable-dot--3 { animation-delay: 0.2s; }
+
+/* 2. Luz com o que você tem — sun moves to 45°, shadow updates, cycle holds at informative frame */
+@keyframes anim-light-sun {
+  0% { transform: translate(-30px, -10px); opacity: 0.4; }
+  60%, 100% { transform: translate(0, 0); opacity: 1; }
+}
+@keyframes anim-light-shadow {
+  0% { transform: scaleX(0.4); opacity: 0.05; }
+  60%, 100% { transform: scaleX(1); opacity: 0.25; }
+}
+@keyframes anim-light-rim {
+  0% { opacity: 0; }
+  60%, 100% { opacity: 1; }
+}
+.anim-light .light-sun {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: anim-light-sun 4s ease-out infinite;
+}
+.anim-light .light-shadow {
+  transform-origin: 200px 138px;
+  transform-box: fill-box;
+  animation: anim-light-shadow 4s ease-out infinite;
+}
+.anim-light .light-rim {
+  animation: anim-light-rim 4s ease-out infinite;
+}
+
+/* 3. Enquadramento — product snaps from center to upper-right rule-of-thirds intersection */
+@keyframes anim-frame-snap {
+  0%, 25% {
+    transform: translate(-40px, 14px);
+  }
+  50%, 100% {
+    transform: translate(0, 0);
+  }
+}
+@keyframes anim-frame-target {
+  0%, 35% {
+    opacity: 0.35;
+    r: 6;
+  }
+  60%, 100% {
+    opacity: 1;
+    r: 9;
+  }
+}
+.anim-frame .frame-product {
+  animation: anim-frame-snap 4s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+}
+.anim-frame .frame-target {
+  animation: anim-frame-target 4s ease-out infinite;
+}
+
+/* 4. Vertical ou horizontal — three frames cycle attention; ends with vertical highlighted (most common) */
+@keyframes anim-orient-vertical {
+  0%, 70%, 100% { fill: var(--accent); stroke: var(--accent); }
+  20%, 50% { fill: transparent; stroke: var(--ink); }
+}
+@keyframes anim-orient-square {
+  0%, 100% { fill: transparent; stroke: var(--ink); }
+  20%, 30% { fill: var(--accent); stroke: var(--accent); }
+}
+@keyframes anim-orient-wide {
+  0%, 100% { fill: transparent; stroke: var(--ink); }
+  45%, 60% { fill: var(--accent); stroke: var(--accent); }
+}
+.anim-orient .orient-vertical {
+  animation: anim-orient-vertical 5s ease-in-out infinite;
+}
+.anim-orient .orient-square {
+  animation: anim-orient-square 5s ease-in-out infinite;
+}
+.anim-orient .orient-wide {
+  animation: anim-orient-wide 5s ease-in-out infinite;
+}
+
+/* 5. A aproximação — camera dollies forward, product grows */
+@keyframes anim-reveal-camera {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(140px); }
+}
+@keyframes anim-reveal-product {
+  0% { transform: scale(0.55); }
+  100% { transform: scale(1); }
+}
+.anim-reveal .reveal-camera {
+  transform-box: fill-box;
+  animation: anim-reveal-camera 4s ease-in-out infinite alternate;
+}
+.anim-reveal .reveal-product {
+  transform-origin: 240px 100px;
+  transform-box: fill-box;
+  animation: anim-reveal-product 4s ease-in-out infinite alternate;
+}
+
+/* 6. Loop de B-roll — three frames pulse in sequence, end with all visible */
+@keyframes anim-broll-pulse {
+  0%, 90%, 100% {
+    transform: scale(1);
+    opacity: 0.6;
+  }
+  10%, 30% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+.anim-broll .broll-frame {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: anim-broll-pulse 3s ease-in-out infinite;
+}
+.anim-broll .broll-frame--1 { animation-delay: 0s; }
+.anim-broll .broll-frame--2 { animation-delay: 1s; }
+.anim-broll .broll-frame--3 { animation-delay: 2s; }
+
+/* 7. Cortes no movimento — circle traces across the cut line; waveform extends past it */
+@keyframes anim-cut-shape {
+  0% { transform: translateX(0); opacity: 1; }
+  45% { transform: translateX(45px); opacity: 1; }
+  50% { transform: translateX(45px); opacity: 0; }
+  55% { transform: translateX(45px); opacity: 1; }
+  100% { transform: translateX(80px); opacity: 1; }
+}
+@keyframes anim-cut-wave {
+  0% { stroke-dashoffset: 260; }
+  100% { stroke-dashoffset: 0; }
+}
+.anim-cut .cut-shape {
+  transform-box: fill-box;
+  animation: anim-cut-shape 3.6s ease-in-out infinite;
+}
+.anim-cut .cut-wave {
+  stroke-dasharray: 260;
+  animation: anim-cut-wave 3.6s linear infinite;
+}
+
+/* Aesthetics — padronização: alignment line draws across both frames, "depois" label gains accent */
+@keyframes anim-ba-align {
+  0%, 25% { stroke-dashoffset: 168; }
+  70%, 100% { stroke-dashoffset: 0; }
+}
+@keyframes anim-ba-after-label {
+  0%, 50% { fill: #4a4a4a; }
+  85%, 100% { fill: #e07856; }
+}
+.anim-beforeafter .ba-align {
+  animation: anim-ba-align 4s ease-out infinite;
+}
+.anim-beforeafter .ba-after-label {
+  animation: anim-ba-after-label 4s ease-out infinite;
+}
+
+/* Art — composite mosaic: 4 cells appear in sequence, then a composite outline traces around them */
+@keyframes anim-mosaic-frame {
+  0%, 5% { opacity: 0; transform: scale(0.94); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.anim-mosaic .mosaic-frame {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: anim-mosaic-frame 4.5s ease-out infinite;
+}
+.anim-mosaic .mosaic-frame--1 { animation-delay: 0s; }
+.anim-mosaic .mosaic-frame--2 { animation-delay: 0.6s; }
+.anim-mosaic .mosaic-frame--3 { animation-delay: 1.2s; }
+.anim-mosaic .mosaic-frame--4 { animation-delay: 1.8s; }
+@keyframes anim-mosaic-outline {
+  0%, 55% { stroke-dashoffset: 740; }
+  90%, 100% { stroke-dashoffset: 0; }
+}
+.anim-mosaic .mosaic-outline {
+  animation: anim-mosaic-outline 4.5s ease-out infinite;
+}
+
+/* Art — glass reflection: reflection fades out as polarizer rotates 90° */
+@keyframes anim-reflection-fade {
+  0%, 25% { opacity: 0.7; }
+  75%, 100% { opacity: 0; }
+}
+@keyframes anim-polarizer-rotate {
+  0%, 25% { transform: rotate(0deg); }
+  75%, 100% { transform: rotate(90deg); }
+}
+.anim-reflection .reflection {
+  animation: anim-reflection-fade 4s ease-out infinite;
+}
+.anim-reflection .polarizer {
+  transform-origin: 290px 90px;
+  transform-box: fill-box;
+  animation: anim-polarizer-rotate 4s ease-out infinite;
+}
+
+/* Aesthetics — timing: progress bar fills from procedure day to "depois" day */
+@keyframes anim-timing-progress {
+  0%, 10% { stroke-dashoffset: 220; }
+  85%, 100% { stroke-dashoffset: 0; }
+}
+.anim-timing .timing-progress {
+  animation: anim-timing-progress 4.5s ease-out infinite;
+}
+
+/* 8. O plano principal — frame, then key light, fill light, product appear in sequence */
+@keyframes anim-hero-appear {
+  0%, 5% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.anim-hero .hero-element {
+  transform-box: fill-box;
+  opacity: 0;
+  animation: anim-hero-appear 3.5s ease-out infinite;
+}
+.anim-hero .hero-element--1 { animation-delay: 0.1s; }
+.anim-hero .hero-element--2 { animation-delay: 0.7s; }
+.anim-hero .hero-element--3 { animation-delay: 1.3s; }
+.anim-hero .hero-element--4 { animation-delay: 1.9s; }
+.anim-hero .hero-element--5 { animation-delay: 2.4s; }
